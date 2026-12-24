@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.2.0 (or v0.2.0-beta.1) to build, test and publish to CurseForge and GitHub Releases.
+# Push a tag like v0.2.0+26.4.1 (or v0.2.0-beta.1+26.4.1) to build, test and publish to CurseForge and GitHub Releases.
 # Needs the repository secret PUBLISH_CURSEFORGE_TOKEN and the repository variable CURSEFORGE_PROJECT_ID.
 on:
   push:
@@ -36,6 +36,12 @@ jobs:
           echo "type=$type" >> "$GITHUB_OUTPUT"
           echo "mc=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
+      # the release notes are this version's section of CHANGELOG.md
+      - name: Take the release notes from the changelog
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '/^## /{on=($2==v); next} on' CHANGELOG.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md || { echo "::error::CHANGELOG.md has no section for ${{ steps.version.outputs.version }}"; exit 1; }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -67,7 +73,7 @@ jobs:
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           github-tag: v${{ steps.version.outputs.version }}
-          github-generate-changelog: true
+          changelog-file: release-notes.md
           files: neoforge/build/libs/promisedend-${{ steps.version.outputs.version }}-neoforge.jar
           name: The End That Was Promised ${{ steps.version.outputs.version }} (NeoForge)
           version: ${{ steps.version.outputs.version }}+neoforge
@@ -85,7 +91,7 @@ jobs:
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           github-tag: v${{ steps.version.outputs.version }}
-          github-generate-changelog: true
+          changelog-file: release-notes.md
           files: fabric/build/libs/promisedend-${{ steps.version.outputs.version }}-fabric.jar
           name: The End That Was Promised ${{ steps.version.outputs.version }} (Fabric)
           version: ${{ steps.version.outputs.version }}+fabric
