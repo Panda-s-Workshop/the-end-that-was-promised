@@ -62,8 +62,8 @@ public final class DriftRouteStructure extends Structure {
         ChunkGenerator generator = context.chunkGenerator();
         int floor = context.heightAccessor().getMinY() + 1;
         // none that might run into another structure, whose blocks its islet won't clear
-        var gaps = DriftGap.all((gx, gz) -> generator.getBaseHeight(gx, gz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()),
-                floor, x, z).stream().filter(gap -> !nearOther(context.registryAccess(), context.seed(), context.biomeResolver(), gap)).toList();
+        var gaps = DriftGap.all((gx, gz) -> generator.getFirstFreeHeight(gx, gz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()),
+                floor, x, z).stream().filter(gap -> !nearOther(context.registryAccess(), context.seed(), context.noiseBiomeResolver(), gap)).toList();
         if (gaps.isEmpty()) return Optional.empty();
         DriftGap.Gap first = gaps.getFirst();
         return Optional.of(new GenerationStub(new BlockPos(first.ex(), first.he(), first.ez()), builder -> gaps.forEach(gap -> builder.addPiece(new Piece(gap)))));
@@ -75,11 +75,13 @@ public final class DriftRouteStructure extends Structure {
      * possible start, worked out from the seed alone, so every chunk that finds this gap comes to the same answer. A
      * start counts when one of the structure's biomes lies at its chunk's middle or a corner, or where its piece's middle
      * falls turned any way about the chunk's corner (a jigsaw checks its biome there): more than the structure's own
-     * check lets through, so fewer routes, never one into another structure.
+     * check lets through, so fewer routes, never one into another structure. The game hands worldgen its registry access
+     * as a bare getter, which can't list the sets; were one ever something else, no route is laid.
      */
-    public static boolean nearOther(net.minecraft.core.RegistryAccess access, long seed, net.minecraft.world.level.biome.BiomeResolver biomes, DriftGap.Gap gap) {
+    public static boolean nearOther(net.minecraft.core.HolderGetter.Provider access, long seed, net.minecraft.world.level.biome.NoiseBiomeResolver biomes, DriftGap.Gap gap) {
+        if (!(access instanceof net.minecraft.core.HolderLookup.Provider lookup)) return true;
         double[] s = gap.sweep();
-        for (var set : access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).listElements().toList()) {
+        for (var set : lookup.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).listElements().toList()) {
             if (!(set.value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) continue;
             var kept = set.value().structures().stream().map(e -> e.structure()).filter(h -> h.is(com.panda.promisedend.registry.ModTags.KEEP_CLEAR_OF_DRIFT_ROUTES)).toList();
             if (kept.isEmpty()) continue;
@@ -180,7 +182,7 @@ public final class DriftRouteStructure extends Structure {
             for (int j = 1; j < far; j++) {
                 for (int l = -DriftGap.CORRIDOR; l <= DriftGap.CORRIDOR; l++) {
                     at.set(gap.ex() + dx * j + lx * l, gap.lowAt(j), gap.ez() + dz * j + lz * l);
-                    if (!chunkBox.isInside(at) || structures.getStructureWithPieceAt(at, h -> !h.is(KEY)).isValid()) continue;
+                    if (!chunkBox.isInside(at) || structures.getStructureWithPieceAt(at, h -> !h.is(KEY)) != null) continue;
                     for (int y = gap.lowAt(j) - 1; y <= gap.highAt(j) + 2; y++) {
                         at.setY(y);
                         if (!level.getBlockState(at).isAir()) level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);

@@ -19,7 +19,7 @@ public record TerrainOffFilter() implements PlacementFilter {
 
     @Override
     public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-        return !EndConfig.terrainEnabled() && context.getLevel().getLevel().dimension() == Level.END;
+        return !EndConfig.terrainEnabled() && context.level().getLevel().dimension() == Level.END;
     }
 
     @Override

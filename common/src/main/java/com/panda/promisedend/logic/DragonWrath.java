@@ -133,7 +133,7 @@ public final class DragonWrath {
     }
 
     public static int clamp(int wrath) {
-        return Mth.clamp(wrath, 0, MAX);
+        return Math.clamp(wrath, 0, MAX);
     }
 
     public static ResourceKey<LootTable> hoard(int wrath) {

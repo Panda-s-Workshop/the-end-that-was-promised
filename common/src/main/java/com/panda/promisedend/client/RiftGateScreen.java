@@ -73,8 +73,9 @@ public class RiftGateScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        super.extractRenderState(g, mx, my, partial);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mx = g.mouseX(), my = g.mouseY();
         g.fill(x0, y0, x0 + W, y0 + h, STONE);
         g.fill(x0, y0, x0 + W, y0 + 1, EDGE);
         g.fill(x0, y0 + h - 1, x0 + W, y0 + h, EDGE);

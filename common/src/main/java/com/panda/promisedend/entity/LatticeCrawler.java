@@ -20,7 +20,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -158,7 +157,7 @@ public class LatticeCrawler extends Monster implements GeoEntity {
     // ---- the mechanic ---------------------------------------------------------------------------
 
     public State state() {
-        return State.values()[Mth.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
+        return State.values()[Math.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
     }
 
     public int tearIn() {

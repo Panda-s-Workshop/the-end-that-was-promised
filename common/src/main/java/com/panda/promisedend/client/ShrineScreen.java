@@ -8,11 +8,11 @@ import com.panda.promisedend.registry.ModEffects;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
@@ -63,8 +63,9 @@ public class ShrineScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        super.extractRenderState(g, mx, my, partial);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mx = g.mouseX(), my = g.mouseY();
         g.fill(x0, y0, x0 + W, y0 + H, STONE);
         g.fill(x0, y0, x0 + W, y0 + 1, EDGE);
         g.fill(x0, y0 + H - 1, x0 + W, y0 + H, EDGE);
@@ -76,7 +77,7 @@ public class ShrineScreen extends Screen {
             boolean hover = row(mx, my) == i;
             g.fill(rx, ry, rx + W - 2 * ROW_X, ry + ROW_H, hover ? ROW_HOVER : ROW);
             var effect = ModEffects.boon(boons.get(i));
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect), rx + 7, ry + 7, 18, 18);
+            g.blitSprite(GuiPipeline.TEXTURED, Hud.getMobEffectSprite(effect), rx + 7, ry + 7, 18, 18);
             String name = Offerings.BOONS[boons.get(i)];
             g.text(font, Component.literal((i + 1) + "  ").append(effect.value().getDisplayName()), rx + 32, ry + 6, TEXT, false);
             int ticks = name.equals("void_sight") ? com.panda.promisedend.logic.ShrineBoons.VOID_SIGHT_DURATION : com.panda.promisedend.logic.ShrineBoons.DURATION;

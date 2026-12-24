@@ -99,7 +99,7 @@ public final class DragonPhase3 {
     private DragonPhase3() {}
 
     public static int wardenCount(int wrath) {
-        return WARDENS_BY_WRATH[Mth.clamp(wrath, 0, WARDENS_BY_WRATH.length - 1)];
+        return WARDENS_BY_WRATH[Math.clamp(wrath, 0, WARDENS_BY_WRATH.length - 1)];
     }
 
     /** Whether a dragon at this health enters phase 3 now. */

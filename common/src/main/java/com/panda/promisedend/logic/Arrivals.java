@@ -196,12 +196,12 @@ public final class Arrivals {
         boolean ours = EndConfig.terrainEnabled();
         for (int[] o : Arrival.ORDER) {
             int cx = x + o[0], cz = z + o[1];
-            int h = generator.getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, end, random);
+            int h = generator.getFirstFreeHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, end, random);
             if (h <= floor) continue;
             if (ours && !oursAt(end, cx, h - 1, cz)) continue;
             boolean level = true;
             for (int[] d : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) {
-                int n = generator.getBaseHeight(cx + d[0], cz + d[1], Heightmap.Types.WORLD_SURFACE_WG, end, random);
+                int n = generator.getFirstFreeHeight(cx + d[0], cz + d[1], Heightmap.Types.WORLD_SURFACE_WG, end, random);
                 if (n <= floor || Math.abs(n - h) > 2) {
                     level = false;
                     break;

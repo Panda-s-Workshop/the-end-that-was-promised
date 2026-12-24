@@ -194,7 +194,7 @@ public record HollowCavernFeature(BlockStateProvider lining, BlockStateProvider 
             sum += w * corner(x0 + dx, y0 + dy, z0 + dz, salt);
         }
         // the blend of uniform corners bunches round 0.5: stretch it back towards an even spread
-        return Mth.clamp((sum - 0.5F) * 1.8F + 0.5F, 0, 1);
+        return Math.clamp((sum - 0.5F) * 1.8F + 0.5F, 0, 1);
     }
 
     private static float smooth(float t) {

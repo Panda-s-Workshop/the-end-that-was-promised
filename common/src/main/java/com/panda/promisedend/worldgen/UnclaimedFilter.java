@@ -21,7 +21,7 @@ public record UnclaimedFilter(int reach) implements PlacementFilter {
 
     @Override
     public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-        return !StructureClaims.claimed(context.getLevel(), List.of(pos.offset(-reach, 0, -reach), pos.offset(reach, 0, -reach),
+        return !StructureClaims.claimed(context.level(), List.of(pos.offset(-reach, 0, -reach), pos.offset(reach, 0, -reach),
                 pos.offset(-reach, 0, reach), pos.offset(reach, 0, reach)));
     }
 

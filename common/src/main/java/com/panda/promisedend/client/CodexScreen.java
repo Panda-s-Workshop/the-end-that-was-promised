@@ -9,11 +9,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -147,14 +147,15 @@ public class CodexScreen extends Screen {
     // ---- drawing -----------------------------------------------------------------------------------------------
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        super.extractBackground(g, mx, my, partial);
-        g.blit(RenderPipelines.GUI_TEXTURED, BG, x0, y0, 0, 0, W, H, 512, 256);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, BG, x0, y0, 0, 0, W, H, 512, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        super.extractRenderState(g, mx, my, partial);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mx = g.mouseX(), my = g.mouseY();
         drawActs(g, mx, my);
         drawGoals(g, mx, my);
         goalTooltip(g, mx, my);

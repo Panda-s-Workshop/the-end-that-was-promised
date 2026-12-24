@@ -1,6 +1,7 @@
 package com.panda.promisedend.logic;
 
 import com.panda.promisedend.EndConfig;
+import com.panda.promisedend.network.TerrainPayload;
 import com.panda.promisedend.registry.ModTags;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -59,30 +61,34 @@ public final class VoidCurrents {
     /** The server's rides (the local player's are the client's: client/VoidCurrentView). */
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
     /**
-     * The server's terrain setting, as a client was sent it ({@link #heardTerrain}); null on a server and before it
-     * arrives, when the client's own config is read.
+     * What a client was sent at login ({@link #heard}): the server's terrain setting and the currents' seed; null on a
+     * server and before it arrives, when the client's own config is read and it knows of no current.
      */
-    private static @Nullable Boolean serverTerrain;
+    private static @Nullable TerrainPayload heard;
 
     private VoidCurrents() {}
 
-    /** The seed hash the field is drawn from: the same on the server and every client (vanilla sends it at login). */
+    /**
+     * The seed hash the field is drawn from, the same on the server and every client: the world seed's hash for biome
+     * blending. {@link TerrainPayload} takes it to a client; before it arrives there is no field (0, see {@link #flowAt}).
+     */
     public static long seed(Level level) {
-        return level.getBiomeManager().biomeZoomSeed;
+        if (level instanceof ServerLevel server) return BiomeManager.obfuscateSeed(server.getSeed());
+        return heard == null ? 0 : heard.currentSeed();
     }
 
-    /** A client was told the server's terrain setting (null on leaving it). */
-    public static void heardTerrain(@Nullable Boolean enabled) {
-        serverTerrain = enabled;
+    /** A client was told the server's terrain setting and the currents' seed (null on leaving it). */
+    public static void heard(@Nullable TerrainPayload payload) {
+        heard = payload;
     }
 
     private static boolean terrainEnabled(Level level) {
-        return level.isClientSide() && serverTerrain != null ? serverTerrain : EndConfig.terrainEnabled();
+        return level.isClientSide() && heard != null ? heard.terrainEnabled() : EndConfig.terrainEnabled();
     }
 
     /** The way the current runs at a point, a unit {x, z}, or null where there is none. */
     public static double @Nullable [] flowAt(Level level, double x, double y, double z) {
-        if (level.dimension() != Level.END || !VoidCurrent.inBand(y)) return null;
+        if (level.dimension() != Level.END || !VoidCurrent.inBand(y) || level.isClientSide() && heard == null) return null;
         var biome = level.getBiome(BlockPos.containing(x, BIOME_Y, z));
         if (!biome.is(ModTags.VOID_CURRENTS) && (terrainEnabled(level) || !biome.is(ModTags.VOID_CURRENTS_FALLBACK))) return null;
         long seed = seed(level);

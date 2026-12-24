@@ -153,7 +153,7 @@ public final class ShrineBoons {
                 if (chunk == null) continue;
                 for (var start : chunk.getAllStarts().entrySet()) {
                     var key = structures.getKey(start.getKey());
-                    if (key != null && key.getNamespace().equals(PromisedEnd.MODID) && start.getValue().isValid()) boxes.add(start.getValue().getBoundingBox());
+                    if (key != null && key.getNamespace().equals(PromisedEnd.MODID)) boxes.add(start.getValue().getBoundingBox());
                 }
                 if (Math.abs(cx - pcx) > ventChunks || Math.abs(cz - pcz) > ventChunks) continue;
                 for (var be : chunk.getBlockEntities().values()) {

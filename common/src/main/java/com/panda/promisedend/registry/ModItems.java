@@ -51,17 +51,17 @@ public final class ModItems {
     // ---- the dragon's hoard: a Dragon Scale repairs half an elytra in an anvil (mixin.AnvilMenuMixin) ----------------
     public static final DeferredItem<HintItem> DRAGON_SCALE = ITEMS.registerItem("dragon_scale", p -> new HintItem(p, "dragon_scale", 1));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> CRYSTAL_WARDEN_SPAWN_EGG = ITEMS.registerItem("crystal_warden_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.CRYSTAL_WARDEN.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.CRYSTAL_WARDEN.get()));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> CHORUS_WEAVER_SPAWN_EGG = ITEMS.registerItem("chorus_weaver_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.CHORUS_WEAVER.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.CHORUS_WEAVER.get()));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> LUMEN_WISP_SPAWN_EGG = ITEMS.registerItem("lumen_wisp_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.LUMEN_WISP.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.LUMEN_WISP.get()));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> RIFT_STALKER_SPAWN_EGG = ITEMS.registerItem("rift_stalker_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.RIFT_STALKER.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.RIFT_STALKER.get()));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> PURPUR_SENTRY_SPAWN_EGG = ITEMS.registerItem("purpur_sentry_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.PURPUR_SENTRY.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.PURPUR_SENTRY.get()));
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> LATTICE_CRAWLER_SPAWN_EGG = ITEMS.registerItem("lattice_crawler_spawn_egg",
-            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(ModEntities.LATTICE_CRAWLER.get()));
+            net.minecraft.world.item.SpawnEggItem::new, p -> p.spawns(ModEntities.LATTICE_CRAWLER.get()));
     /** The Purpur Sentry's: the Ancient Purpur set's and the Amber Key's. */
     public static final DeferredItem<HintItem> ANCIENT_PURPUR_SCRAP = ITEMS.registerItem("ancient_purpur_scrap", p -> new HintItem(p, "ancient_purpur_scrap", 3));
     /** The Hollow Sentinel's: its heart, one to each who fought it, and the template it guards. */

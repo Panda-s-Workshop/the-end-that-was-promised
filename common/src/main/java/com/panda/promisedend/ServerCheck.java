@@ -347,6 +347,7 @@ public final class ServerCheck {
         if (places.isEmpty()) return "no " + id + " to count shores in";
         long seed = com.panda.promisedend.logic.VoidCurrents.seed(end);
         java.util.function.IntBinaryOperator top = (x, z) -> end.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+        var biomes = end.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(end.getChunkSource().randomState());
         java.util.Set<Long> counted = new java.util.HashSet<>();
         int columns = 0, ashore = 0, used = 0;
         // the best places in turn until 60 columns are counted: one Voidscar strip can hold only a handful
@@ -363,7 +364,7 @@ public final class ServerCheck {
                 for (int dz = -128; dz <= 128; dz += 4) {
                     int x = at.getX() + dx, z = at.getZ() + dz;
                     if (!counted.add(net.minecraft.world.level.ChunkPos.pack(x, z))) continue;
-                    if (!end.getUncachedNoiseBiome(x >> 2, com.panda.promisedend.logic.VoidCurrents.BIOME_Y >> 2, z >> 2).is(key)) continue;
+                    if (!biomes.getNoiseBiome(x >> 2, com.panda.promisedend.logic.VoidCurrents.BIOME_Y >> 2, z >> 2).is(key)) continue;
                     if (!com.panda.promisedend.logic.VoidCurrent.inCurrent(seed, x, z)) continue;
                     here++;
                     if (com.panda.promisedend.logic.VoidCurrent.shore(x, (int) com.panda.promisedend.logic.VoidCurrent.HOLD_MID, z, top) != null) hereAshore++;
@@ -382,9 +383,11 @@ public final class ServerCheck {
 
     /** Whether the column at x, z is in the biome with land under it, asked of the biome source and the generator (no chunks). */
     private static boolean land(net.minecraft.server.level.ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key, int x, int z) {
-        if (!level.getUncachedNoiseBiome(x >> 2, 16, z >> 2).is(key)) return false;
-        int ground = level.getChunkSource().getGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
-                level, level.getChunkSource().randomState());
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        if (!generator.getBiomeSource().createUncachedResolver(random).getNoiseBiome(x >> 2, 16, z >> 2).is(key)) return false;
+        int ground = generator.getFirstFreeHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+                level, random);
         return ground > level.getMinY() + 1;
     }
 
@@ -585,12 +588,12 @@ public final class ServerCheck {
                 chunks++;
                 // the search alone, on the generator's heights, from the chunk's middle: every gap it finds must have its route
                 long t0 = System.nanoTime();
-                searched += com.panda.promisedend.logic.DriftGap.all((gx, gz) -> gen.getBaseHeight(gx, gz, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, end, noise),
+                searched += com.panda.promisedend.logic.DriftGap.all((gx, gz) -> gen.getFirstFreeHeight(gx, gz, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, end, noise),
                         floor, cx * 16 + 8, cz * 16 + 8).stream()
                         .filter(g -> !com.panda.promisedend.worldgen.DriftRouteStructure.nearOther(end.registryAccess(), end.getSeed(), biomes, g)).count();
                 searchNanos += System.nanoTime() - t0;
                 var start = end.getChunk(cx, cz).getAllStarts().get(structure);
-                if (start == null || !start.isValid()) continue;
+                if (start == null) continue;
                 for (var piece : start.getPieces()) {
                     if (piece instanceof com.panda.promisedend.worldgen.DriftRouteStructure.Piece route) gaps.add(route.gap());
                 }
@@ -635,7 +638,7 @@ public final class ServerCheck {
                                 // a structure there keeps the islet's clearing out (DriftIslet.clearWay)
                                 var other = end.structureManager().getStructureWithPieceAt(in, h -> !h.is(com.panda.promisedend.worldgen.DriftRouteStructure.KEY));
                                 what.add(state.getBlock().builtInRegistryHolder().getRegisteredName() + "@" + in.getX() + "," + y + "," + in.getZ()
-                                        + (other.isValid() ? " in " + end.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(other.getStructure()) : ""));
+                                        + (other != null ? " in " + end.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(other.getStructure()) : ""));
                             }
                         }
                     }
@@ -1039,8 +1042,8 @@ public final class ServerCheck {
             }
             var structure = end.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(PromisedEnd.id("fallen_observatory"));
             var start = structure == null ? null : end.getChunk(at.getX() >> 4, at.getZ() >> 4).getStartForStructure(structure);
-            String what = start == null ? "no start in its chunk" : "its start " + (start.isValid() ? start.getBoundingBox() + ", " + start.getPieces().size() + " pieces" : "invalid");
-            if (start != null && start.isValid()) {
+            String what = start == null ? "no start in its chunk" : "its start " + start.getBoundingBox() + ", " + start.getPieces().size() + " pieces";
+            if (start != null) {
                 var counts = new java.util.TreeMap<String, Integer>();
                 var box = start.getBoundingBox();
                 for (BlockPos q : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
@@ -1064,7 +1067,7 @@ public final class ServerCheck {
                 for (int cx = (box.minX() >> 4) - 4; cx <= (box.maxX() >> 4) + 4; cx++) {
                     for (int cz = (box.minZ() >> 4) - 4; cz <= (box.maxZ() >> 4) + 4; cz++) {
                         for (var e : end.getChunk(cx, cz).getAllStarts().entrySet()) {
-                            if (e.getValue().isValid() && e.getValue().getBoundingBox().intersects(box))
+                            if (e.getValue().getBoundingBox().intersects(box))
                                 nearStarts.add(end.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(e.getKey()) + " " + e.getValue().getBoundingBox());
                         }
                     }

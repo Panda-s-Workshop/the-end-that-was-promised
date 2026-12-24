@@ -43,7 +43,7 @@ public class StrippedChorusBlock extends RotatedPillarBlock {
             Block.popResourceFromFace(l, pos, face, stack);
             shed[0] = true;
         });
-        if (shed[0]) server.playSound(null, pos, SoundEvents.RESIN_BREAK, SoundSource.BLOCKS, 0.8F, 1.1F);
+        if (shed[0]) SoundEvents.RESIN.breakSound().ifPresent(snap -> server.playSound(null, pos, snap, SoundSource.BLOCKS, 0.8F, 1.1F));
     }
 
     /** The top if nothing solid is on it; else the open side nearest the nearest player within 8; else the top. */

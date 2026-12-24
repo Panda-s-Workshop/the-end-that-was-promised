@@ -87,7 +87,7 @@ public record ResoniteSpireFeature(BlockStateProvider crystal, BlockStateProvide
             int h = c == 0 ? tallest : Math.max(4, Math.round(tallest * Mth.nextFloat(random, 0.35F, 0.75F)));
             float angle = random.nextFloat() * Mth.TWO_PI;
             float lean = c == 0 ? Mth.nextFloat(random, 0.0F, 0.12F) : Mth.nextFloat(random, 0.18F, 0.45F);
-            float radius = Mth.clamp(h / 9.0F, 1.0F, 2.6F);
+            float radius = Math.clamp(h / 9.0F, 1.0F, 2.6F);
             float bx = c == 0 ? 0 : Mth.cos(angle) * Mth.nextFloat(random, 1.0F, 2.5F);
             float bz = c == 0 ? 0 : Mth.sin(angle) * Mth.nextFloat(random, 1.0F, 2.5F);
             // each column stands on its own ground, at most a block off the first's: none hangs off a slope or an edge

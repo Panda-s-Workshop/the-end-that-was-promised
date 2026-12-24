@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 import com.panda.promisedend.worldgen.EndBiomes;
 import com.panda.promisedend.worldgen.EndRegions;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -371,8 +371,8 @@ public final class EndGameTests {
         long previous = EndBiomes.seed();
         try {
             EndBiomes.setSeed(424242L);
-            RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), 424242L, noise.generatorSettings().value());
-            BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
+            RandomState random = RandomState.createForTesting(access.lookupOrThrow(Registries.NOISE), 424242L, noise.generatorSettings().value());
+            NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
             List<String> wrong = new ArrayList<>();
             java.util.function.BiConsumer<double[], String> expect = (xz, id) -> {
                 var holder = biomes.getNoiseBiome((int) Math.floor(xz[0]) >> 2, 64 >> 2, (int) Math.floor(xz[1]) >> 2);
@@ -427,8 +427,8 @@ public final class EndGameTests {
         try {
             for (long seed : new long[] {424242L, 1234567L, -98765431L}) {
                 EndBiomes.setSeed(seed);
-                RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
-                BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
+                RandomState random = RandomState.createForTesting(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
+                NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
                 for (int gx = 0; gx < 200; gx++) {
                     for (int gz = 0; gz < 200; gz++) {
                         int x = (gx - 100) * 80, z = (gz - 100) * 80;
@@ -644,12 +644,12 @@ public final class EndGameTests {
         // nothing in the set burns: no fuel, no flammability, lava doesn't light it. Oak planks are the control
         BlockPos burn = helper.absolutePos(new BlockPos(5, 2, 3));
         var oak = net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState();
-        if (oak.getFlammability(level, burn, net.minecraft.core.Direction.UP) == 0 || !oak.ignitedByLava()) bad.add("oak planks don't burn, so this check can't tell");
+        if (oak.getBurnOdds(level, burn, net.minecraft.core.Direction.UP) == 0 || !oak.ignitedByLava()) bad.add("oak planks don't burn, so this check can't tell");
         for (var h : ModBlocks.BLOCKS.getEntries()) {
             var block = h.get();
             if (!h.getId().getPath().contains("chorus_") || block == ModBlocks.CHORUS_MOSS.get()) continue;
             var state = block.defaultBlockState();
-            if (state.getFlammability(level, burn, net.minecraft.core.Direction.UP) != 0) bad.add(block + " is flammable");
+            if (state.getBurnOdds(level, burn, net.minecraft.core.Direction.UP) != 0) bad.add(block + " is flammable");
             if (state.ignitedByLava()) bad.add(block + " catches from lava");
             if (block.asItem() != net.minecraft.world.item.Items.AIR && new ItemStack(block).has(net.minecraft.core.component.DataComponents.COOKING_FUEL))
                 bad.add(block + " burns in a furnace");
@@ -1460,7 +1460,7 @@ public final class EndGameTests {
             }
             if (flower.defaultBlockState().getLightEmission() != (int) e.getValue()[0]) bad.add(name + " gives light " + flower.defaultBlockState().getLightEmission());
             if (!flower.defaultBlockState().is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) bad.add(name + " isn't in #minecraft:small_flowers");
-            var drops = net.minecraft.world.level.block.Block.getDrops(flower.defaultBlockState(), level, BlockPos.ZERO, null);
+            var drops = net.minecraft.world.level.block.Block.getDrops(flower.defaultBlockState(), level, BlockPos.ZERO, null, null, ItemStack.EMPTY);
             if (drops.size() != 1 || !drops.get(0).is(flower.asItem())) bad.add(name + " drops " + drops);
             var input = net.minecraft.world.item.crafting.CraftingInput.of(1, 1, List.of(new ItemStack(flower)));
             var dye = recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
@@ -1606,8 +1606,8 @@ public final class EndGameTests {
             if (!state.requiresCorrectToolForDrops() || !state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)) bad.add(block.getName().getString() + " doesn't take a pickaxe");
             if (Math.abs(block.defaultDestroyTime() - 1.5F) > 0.001F) bad.add(block.getName().getString() + " strength " + block.defaultDestroyTime());
         }
-        if (ModBlocks.ANCIENT_PURPUR_SET.base().get().defaultBlockState().getSoundType() != net.minecraft.world.level.block.SoundType.CORAL_BLOCK) bad.add("the grown block doesn't sound as coral");
-        if (ModBlocks.ANCIENT_PURPUR_TILES.get().defaultBlockState().getSoundType() != net.minecraft.world.level.block.SoundType.STONE) bad.add("the tiles don't sound as stone");
+        if (ModBlocks.ANCIENT_PURPUR_SET.base().get().defaultBlockState().getSounds().orElse(null) != net.minecraft.world.level.block.sounds.BlockSoundSets.CORAL_BLOCK) bad.add("the grown block doesn't sound as coral");
+        if (ModBlocks.ANCIENT_PURPUR_TILES.get().defaultBlockState().getSounds().orElse(null) != net.minecraft.world.level.block.sounds.BlockSoundSets.STONE) bad.add("the tiles don't sound as stone");
         if (!bad.isEmpty()) helper.fail("Ancient Purpur set: " + bad);
         helper.succeed();
     }
@@ -2501,7 +2501,7 @@ public final class EndGameTests {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         var lamp = ModBlocks.LUMEN_LAMP.get().defaultBlockState();
         level.setBlock(at, lamp, 3);
-        var drops = net.minecraft.world.level.block.Block.getDrops(lamp, level, at, null);
+        var drops = net.minecraft.world.level.block.Block.getDrops(lamp, level, at, null, null, ItemStack.EMPTY);
         if (lamp.getLightEmission() != 15) bad.add("the lamp gives light " + lamp.getLightEmission());
         if (drops.size() != 1 || !drops.get(0).is(ModBlocks.LUMEN_LAMP.get().asItem())) bad.add("the lamp drops " + drops);
         var recipes = level.getServer().getRecipeManager();
@@ -4863,13 +4863,9 @@ public final class EndGameTests {
         forge.value().criteria().keySet().forEach(c -> player.getAdvancements().award(forge, c));
         vanilla.value().criteria().keySet().forEach(c -> player.getAdvancements().award(vanilla, c));
         List<String> bad = new ArrayList<>();
-        try {
-            int n = server.getCommands().getDispatcher().execute("promisedend codex reset @s",
-                    server.createCommandSourceStack().withEntity(player).withSuppressedOutput());
-            if (n != 1) bad.add("the command reset " + n + " players, not 1");
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-            bad.add("the command failed: " + e.getMessage());
-        }
+        Integer n = runCommand(server, server.createCommandSourceStack().withEntity(player).withSuppressedOutput(), "promisedend codex reset @s");
+        if (n == null) bad.add("the command failed");
+        else if (n != 1) bad.add("the command reset " + n + " players, not 1");
         if (player.getAdvancements().getOrStartProgress(forge).isDone()) bad.add("forge_anchor still done after the reset");
         if (!player.getAdvancements().getOrStartProgress(vanilla).isDone()) bad.add("the reset took vanilla's kill_dragon too");
         if (!bad.isEmpty()) helper.fail("codex reset: " + bad);
@@ -5102,11 +5098,9 @@ public final class EndGameTests {
                     bad.add("the next dragon isn't named for its Wrath: " + next[0].getCustomName());
                 next[0].discard();
                 var source = server.createCommandSourceStack().withSuppressedOutput();
-                int set = server.getCommands().getDispatcher().execute("promisedend wrath set 4", source);
-                int got = server.getCommands().getDispatcher().execute("promisedend wrath get", source);
-                if (set != 4 || got != 4 || com.panda.promisedend.logic.DragonWrath.stored(server) != 4) bad.add("wrath set 4 / get gave " + set + " / " + got);
-            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-                bad.add("the wrath command failed: " + e.getMessage());
+                Integer set = runCommand(server, source, "promisedend wrath set 4");
+                Integer got = runCommand(server, source, "promisedend wrath get");
+                if (set == null || got == null || set != 4 || got != 4 || com.panda.promisedend.logic.DragonWrath.stored(server) != 4) bad.add("wrath set 4 / get gave " + set + " / " + got);
             } finally {
                 com.panda.promisedend.logic.DragonWrath.setStored(server, before);
             }
@@ -5845,8 +5839,8 @@ public final class EndGameTests {
         try {
             for (long seed = 1; seed <= 16; seed++) {
                 EndBiomes.setSeed(seed);
-                RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
-                BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
+                RandomState random = RandomState.createForTesting(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
+                NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
                 int within300 = 0, within450 = 0;
                 for (int gx = -3; gx <= 3; gx++) {
                     for (int gz = -3; gz <= 3; gz++) {
@@ -5896,7 +5890,7 @@ public final class EndGameTests {
             ChunkGenerator generator = access.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value()
                     .createWorldDimensions().get(LevelStem.END).orElseThrow().generator();
             var noise = (NoiseBasedChunkGenerator) generator;
-            RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), 424242L, noise.generatorSettings().value());
+            RandomState random = RandomState.createForTesting(access.lookupOrThrow(Registries.NOISE), 424242L, noise.generatorSettings().value());
             var biome = generator.getBiomeSource().createUncachedResolver(random).getNoiseBiome(300 >> 2, 64 >> 2, 0);
             if (!biome.is(net.minecraft.world.level.biome.Biomes.THE_END)) bad.add("terrain off, yet the biome at x=300 is " + biome.unwrapKey().orElse(null));
             bad.addAll(outpostSurvey(helper, "terrain off"));
@@ -6091,6 +6085,13 @@ public final class EndGameTests {
             if (!level.getBlockState(p).isAir()) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         }
         return new int[] {flowers, built};
+    }
+
+    /** The command's result, or null if it didn't parse or failed. */
+    private static Integer runCommand(net.minecraft.server.MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String command) {
+        Integer[] result = {null};
+        server.getCommands().performPrefixedCommand(source.withCallback((success, value) -> result[0] = success ? value : null), command);
+        return result[0];
     }
 
     /**

@@ -136,7 +136,7 @@ public class PurpurSentry extends Monster implements GeoEntity {
     // ---- the mechanic ---------------------------------------------------------------------------
 
     public State state() {
-        return State.values()[Mth.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
+        return State.values()[Math.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
     }
 
     public int blocked() {

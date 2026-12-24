@@ -322,7 +322,7 @@ public class DriftIslet extends Entity {
                     int cx = x, cz = z, cy = (int) Math.floor(p[1]);
                     boolean other = claimed.computeIfAbsent(BlockPos.asLong(x, 0, z),
                             k -> server.structureManager().getStructureWithPieceAt(new BlockPos(cx, cy, cz),
-                                    h -> !h.is(com.panda.promisedend.worldgen.DriftRouteStructure.KEY)).isValid());
+                                    h -> !h.is(com.panda.promisedend.worldgen.DriftRouteStructure.KEY)) != null);
                     if (other) continue;
                     for (int y = (int) Math.floor(slice.minY); y <= (int) Math.floor(slice.maxY); y++) {
                         var state = level().getBlockState(at.set(x, y, z));

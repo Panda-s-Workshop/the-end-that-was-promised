@@ -77,7 +77,7 @@ public record RiftScarFeature(BlockStateProvider wall, BlockStateProvider ore, I
         onGround[0] = 0;
         for (int i = 0; i <= len; i++) {
             float t = (float) i / len, middle = Mth.sin(t * Mth.PI);
-            wander = Mth.clamp(wander + (random.nextFloat() - 0.5F) * 0.8F, -WANDER, WANDER);
+            wander = Math.clamp(wander + (random.nextFloat() - 0.5F) * 0.8F, -WANDER, WANDER);
             float along = i - len / 2.0F;
             float cx = dx * along - dz * wander, cz = dz * along + dx * wander;
             float half = 0.5F + middle * (WIDEST - 1) / 2.0F;

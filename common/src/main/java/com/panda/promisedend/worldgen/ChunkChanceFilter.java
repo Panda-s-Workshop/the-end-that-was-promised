@@ -41,7 +41,7 @@ public record ChunkChanceFilter(int chance, String salt) implements PlacementFil
     /** The world's seed, or the one a GameTest stands in for. */
     static long worldSeed(PlacementContext context) {
         Long test = SEED_FOR_TESTS.get();
-        return test != null ? test : context.getLevel().getSeed();
+        return test != null ? test : context.level().getSeed();
     }
 
     /** Whether the chunk at {@code cx}, {@code cz} is one of the one in {@code chance}: a SplitMix64 hash of the three. */

@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -451,8 +451,8 @@ final class SentinelGameTests {
         try {
             for (long seed = 1; seed <= 16; seed++) {
                 EndBiomes.setSeed(seed);
-                RandomState random = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
-                BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
+                RandomState random = RandomState.createForTesting(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
+                NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(random);
                 int worst = 0;
                 Set<net.minecraft.world.level.ChunkPos> seen = new HashSet<>();
                 for (int k = 0; k < 8; k++) {
@@ -476,8 +476,8 @@ final class SentinelGameTests {
                     else worst = Math.max(worst, nearest * 16);
                     if (best != null && seen.add(best)) {
                         var start = structure.value().generate(structure, net.minecraft.world.level.Level.END, access, generator, generator.getBiomeSource(),
-                                random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), random, helper.getLevel().getServer().getStructureTemplateManager(), seed, best, 0, helper.getLevel(), allowed::contains);
-                        if (start.isValid()) {
+                                random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), random, helper.getLevel().getServer().getStructureTemplateManager(), seed, best, helper.getLevel(), allowed::contains);
+                        if (start != null) {
                             var middle = start.getBoundingBox().getCenter();
                             var at = biomes.getNoiseBiome(middle.getX() >> 2, middle.getY() >> 2, middle.getZ() >> 2);
                             middles.merge(at.unwrapKey().map(key -> key.identifier().getPath()).orElse("?"), 1, Integer::sum);

@@ -20,24 +20,26 @@ public final class EndNeoForgeClient {
                 com.panda.promisedend.client.VoidCurrentView.tick(net.minecraft.client.Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 com.panda.promisedend.client.LatticeBoostKey.tick(net.minecraft.client.Minecraft.getInstance()));
-        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+        // renderers and particle providers are client registries, each under its type's own id
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER, renderers ->
                 com.panda.promisedend.client.ModRenderers.register(new com.panda.promisedend.client.ModRenderers.Sink() {
                     @Override
                     public <T extends net.minecraft.world.entity.Entity> void register(net.minecraft.world.entity.EntityType<? extends T> type,
                             net.minecraft.client.renderer.entity.EntityRendererProvider<T> provider) {
-                        e.registerEntityRenderer(type, provider);
+                        renderers.register(net.minecraft.world.entity.EntityType.getKey(type), provider);
                     }
-                }));
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) ->
+                })));
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.client.core.registries.ClientRegistries.PARTICLE_PROVIDER, providers ->
                 com.panda.promisedend.client.ModParticleProviders.register(new com.panda.promisedend.client.ModParticleProviders.Sink() {
                     @Override
                     public <T extends net.minecraft.core.particles.ParticleOptions> void sprites(net.minecraft.core.particles.ParticleType<T> type,
                             com.panda.promisedend.client.ModParticleProviders.SpriteProvider<T> provider) {
-                        e.registerSpriteSet(type, provider::create);
+                        providers.register(net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(type),
+                                net.minecraft.client.particle.ParticleResources.instantiateSpriteParticleRegistration(type, provider::create));
                     }
-                }));
+                })));
         modBus.addListener((net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent e) -> {
-            e.register(com.panda.promisedend.network.TerrainPayload.TYPE, (payload, context) -> com.panda.promisedend.logic.VoidCurrents.heardTerrain(payload.terrainEnabled()));
+            e.register(com.panda.promisedend.network.TerrainPayload.TYPE, (payload, context) -> com.panda.promisedend.logic.VoidCurrents.heard(payload));
             e.register(com.panda.promisedend.network.ShrinePayloads.Offer.TYPE, (payload, context) -> com.panda.promisedend.client.ShrineScreen.open(payload));
             e.register(com.panda.promisedend.network.RiftPayloads.Gates.TYPE, (payload, context) -> com.panda.promisedend.client.RiftGateScreen.open(payload));
         });
@@ -46,7 +48,7 @@ public final class EndNeoForgeClient {
             if (connection != null && connection.hasChannel(payload.type())) net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
         };
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) ->
-                com.panda.promisedend.logic.VoidCurrents.heardTerrain(null));
+                com.panda.promisedend.logic.VoidCurrents.heard(null));
         PromisedEnd.openCodex = act -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.panda.promisedend.client.CodexScreen(act));
         com.panda.promisedend.client.ClientView.install();
     }

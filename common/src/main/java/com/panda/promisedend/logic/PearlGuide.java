@@ -103,7 +103,7 @@ public final class PearlGuide {
         var chunk = level.getChunk(found.getX() >> 4, found.getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true);
         var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         for (var start : chunk.getAllStarts().entrySet()) {
-            if (start.getValue().isValid() && structures.wrapAsHolder(start.getKey()).is(kind)) {
+            if (structures.wrapAsHolder(start.getKey()).is(kind)) {
                 BlockPos mid = start.getValue().getBoundingBox().getCenter();
                 return new BlockPos(mid.getX(), found.getY(), mid.getZ());
             }

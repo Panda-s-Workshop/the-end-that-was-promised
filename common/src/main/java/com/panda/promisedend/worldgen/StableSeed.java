@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -26,6 +27,11 @@ public record StableSeed(String salt) implements PlacementModifier {
     public void modify(PlacementContext context, RandomSource random, BlockPos pos, Consumer<BlockPos> out) {
         random.setSeed(ChunkChanceFilter.hash(ChunkChanceFilter.worldSeed(context), "seed/" + salt, pos.getX() >> 4, pos.getZ() >> 4));
         out.accept(pos);
+    }
+
+    @Override
+    public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+        return inputDomain;
     }
 
     @Override

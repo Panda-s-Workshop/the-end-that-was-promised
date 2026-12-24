@@ -179,7 +179,7 @@ public class CrystalWarden extends Monster implements GeoEntity {
     // ---- the mechanic ---------------------------------------------------------------------------
 
     public Phase phase() {
-        return Phase.values()[Mth.clamp(this.entityData.get(DATA_PHASE), 0, Phase.values().length - 1)];
+        return Phase.values()[Math.clamp(this.entityData.get(DATA_PHASE), 0, Phase.values().length - 1)];
     }
 
     public int beamTargetId() {
@@ -508,7 +508,7 @@ public class CrystalWarden extends Monster implements GeoEntity {
             double want = com.panda.promisedend.logic.WardenReach.outFromHome(flat.length());
             if (want <= 0) return null;
             // a little over the target's eyes, so the beam isn't lost over a rise between them
-            double y = Mth.clamp(target.getEyeY() + 3.0, base.y + 1.0 - CALLED_RISE, base.y + 1.0 + CALLED_RISE);
+            double y = Math.clamp(target.getEyeY() + 3.0, base.y + 1.0 - CALLED_RISE, base.y + 1.0 + CALLED_RISE);
             Vec3 dir = flat.normalize();
             for (double out = want; out > 0.5; out -= 2.0) {
                 Vec3 next = new Vec3(base.x + dir.x * out, y, base.z + dir.z * out);

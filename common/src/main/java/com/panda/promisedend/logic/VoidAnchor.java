@@ -273,7 +273,8 @@ public final class VoidAnchor {
         // and the crack: a low item break under a crystal shattering (a Rift Step has nothing to crack)
         if (!step) {
             level.playSound(null, to.x, to.y, to.z, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
-            level.playSound(null, to.x, to.y, to.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.9F, 0.7F);
+            var crack = SoundEvents.AMETHYST_CLUSTER.breakSound().orElse(null);
+            if (crack != null) level.playSound(null, to.x, to.y, to.z, crack, SoundSource.PLAYERS, 0.9F, 0.7F);
         }
         // where they left the void and where they landed, so the pull is seen as well as heard
         from.sendParticles(ParticleTypes.REVERSE_PORTAL, fromPos.x, fromPos.y + 1, fromPos.z, 60, 0.4, 0.8, 0.4, 0.05);

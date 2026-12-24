@@ -21,8 +21,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
  */
 public class ChorusSproutBlock extends SaplingBlock {
     public static final ResourceKey<Feature> TREE = ResourceKey.create(Registries.FEATURE, PromisedEnd.id("chorus_canopy_tree"));
-    public static final TreeGrower GROWER = new TreeGrower(PromisedEnd.MODID + "_chorus_canopy",
-            WeightedList.of(TREE), WeightedList.of(), WeightedList.of(), TREE);
+    public static final TreeGrower GROWER = new TreeGrower(WeightedList.of(TREE), WeightedList.of(), WeightedList.of(), TREE);
 
     public ChorusSproutBlock(Properties properties) {
         super(GROWER, properties);

@@ -169,7 +169,7 @@ public class HollowSentinel extends Monster implements GeoEntity {
     // ---- the state, for the renderer, the tests and the harness ---------------------------------------------------
 
     public State state() {
-        return State.values()[Mth.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
+        return State.values()[Math.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
     }
 
     public boolean charging() {

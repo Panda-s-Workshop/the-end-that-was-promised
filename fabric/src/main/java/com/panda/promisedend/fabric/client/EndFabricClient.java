@@ -14,7 +14,7 @@ public final class EndFabricClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.panda.promisedend.client.VoidCurrentView::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(com.panda.promisedend.client.LatticeBoostKey::tick);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.panda.promisedend.network.TerrainPayload.TYPE,
-                (payload, context) -> com.panda.promisedend.logic.VoidCurrents.heardTerrain(payload.terrainEnabled()));
+                (payload, context) -> com.panda.promisedend.logic.VoidCurrents.heard(payload));
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.panda.promisedend.network.ShrinePayloads.Offer.TYPE,
                 (payload, context) -> com.panda.promisedend.client.ShrineScreen.open(payload));
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.panda.promisedend.network.RiftPayloads.Gates.TYPE,
@@ -22,12 +22,12 @@ public final class EndFabricClient implements ClientModInitializer {
         com.panda.promisedend.PromisedEnd.toServer = payload -> {
             if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(payload.type())) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(payload);
         };
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> com.panda.promisedend.logic.VoidCurrents.heardTerrain(null));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> com.panda.promisedend.logic.VoidCurrents.heard(null));
         com.panda.promisedend.client.ModRenderers.register(new com.panda.promisedend.client.ModRenderers.Sink() {
             @Override
             public <T extends net.minecraft.world.entity.Entity> void register(net.minecraft.world.entity.EntityType<? extends T> type,
                     net.minecraft.client.renderer.entity.EntityRendererProvider<T> provider) {
-                net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, provider);
+                net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, net.minecraft.world.entity.EntityType.getKey(type), provider);
             }
         });
         com.panda.promisedend.client.ModParticleProviders.register(new com.panda.promisedend.client.ModParticleProviders.Sink() {

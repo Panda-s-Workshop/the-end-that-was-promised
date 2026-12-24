@@ -211,7 +211,7 @@ public class TheArchitect extends Monster implements GeoEntity {
     // ---- the state, for the renderer, the tests and the harness ---------------------------------------------------
 
     public State state() {
-        return State.values()[Mth.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
+        return State.values()[Math.clamp(this.entityData.get(DATA_STATE), 0, State.values().length - 1)];
     }
 
     public int phase() {
@@ -438,7 +438,7 @@ public class TheArchitect extends Monster implements GeoEntity {
 
     /** Starts its next work in its phase's turn. */
     private void begin(ServerLevel level, LivingEntity target) {
-        List<State> works = WORKS.get(Mth.clamp(phase, 0, WORKS.size() - 1));
+        List<State> works = WORKS.get(Math.clamp(phase, 0, WORKS.size() - 1));
         State work = works.get(next % works.size());
         next++;
         setState(work);

@@ -1,7 +1,6 @@
 package com.panda.promisedend;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.panda.promisedend.logic.DragonWrath;
@@ -9,6 +8,7 @@ import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -23,7 +23,7 @@ public final class EndCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(PromisedEnd.MODID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("codex")
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players()).executes(EndCommand::resetCodex))))
@@ -35,8 +35,8 @@ public final class EndCommand {
                             return 1;
                         }))
                         .then(Commands.literal("break")
-                                .then(Commands.argument("seal", IntegerArgumentType.integer(1, com.panda.promisedend.logic.AncientWard.SEALS.size())).executes(c -> {
-                                    int seal = IntegerArgumentType.getInteger(c, "seal") - 1;
+                                .then(Commands.argument("seal", IntegerArgument.integer(1, com.panda.promisedend.logic.AncientWard.SEALS.size())).executes(c -> {
+                                    int seal = IntegerArgument.getInteger(c, "seal") - 1;
                                     boolean broke = com.panda.promisedend.logic.AncientWard.breakSeal(c.getSource().getServer(), seal);
                                     c.getSource().sendSuccess(() -> Component.translatable(broke ? "commands.promisedend.seals.broke" : "commands.promisedend.seals.already",
                                             Component.translatable("ward.promisedend.seal." + com.panda.promisedend.logic.AncientWard.SEALS.get(seal))), true);
@@ -47,7 +47,7 @@ public final class EndCommand {
                 .then(Commands.literal("wrath")
                         .then(Commands.literal("get").executes(EndCommand::getWrath))
                         .then(Commands.literal("set")
-                                .then(Commands.argument("wrath", IntegerArgumentType.integer(0, DragonWrath.MAX)).executes(EndCommand::setWrath)))));
+                                .then(Commands.argument("wrath", IntegerArgument.integer(0, DragonWrath.MAX)).executes(EndCommand::setWrath)))));
     }
 
     /** Returns how many seals are broken. */
@@ -83,7 +83,7 @@ public final class EndCommand {
     }
 
     private static int setWrath(CommandContext<CommandSourceStack> c) {
-        int wrath = Math.min(IntegerArgumentType.getInteger(c, "wrath"), EndConfig.maxWrath());
+        int wrath = Math.min(IntegerArgument.getInteger(c, "wrath"), EndConfig.maxWrath());
         DragonWrath.setStored(c.getSource().getServer(), wrath);
         c.getSource().sendSuccess(() -> Component.translatable("commands.promisedend.wrath.set", wrath), true);
         if (!EndConfig.dragonWrath()) c.getSource().sendSuccess(() -> Component.translatable("commands.promisedend.wrath.off"), false);
