@@ -1323,6 +1323,7 @@ public final class EndGameTests {
         helper.runAtTickTime(10, () -> {
             shrouded[0] = com.panda.promisedend.logic.CaveDark.shrouded(level, eyes);
             level.setBlock(lamp, amber, 3);
+            settleLight(level, lamp);
         });
         helper.runAtTickTime(25, () -> {
             shrouded[1] = com.panda.promisedend.logic.CaveDark.shrouded(level, eyes);
@@ -1340,13 +1341,27 @@ public final class EndGameTests {
                 helper.fail("cave dark: " + bad);
                 return;
             }
-            // the flared cluster's light reaches the eyes when the light engine gets to it (a busy batch is slower): wait
-            // for it, up to the test's timeout
+            settleLight(level, lamp);
             helper.succeedWhen(() -> {
                 if (com.panda.promisedend.logic.CaveDark.shrouded(level, eyes)) throw helper.assertionException(
                         "a flared cluster didn't hold the dark off (block light %s)", level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, eyes));
             });
         });
+    }
+
+    /**
+     * Waits (10 s at most) until the light engine has done what was asked of it round a block. It works on its own thread
+     * in real time, while a test server runs its ticks as fast as it can: 200 of them took 0.7 s on CI, and the light of
+     * a block just set had not come.
+     */
+    private static void settleLight(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        var engine = level.getChunkSource().getLightEngine();
+        var done = engine.waitForPendingTasks(pos.getX() >> 4, pos.getZ() >> 4);
+        long until = System.nanoTime() + 10_000_000_000L;
+        while (!done.isDone() && System.nanoTime() < until) {
+            engine.tryScheduleUpdate();
+            java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+        }
     }
 
     /**

@@ -27,7 +27,8 @@ final class StarfallGameTests {
      */
     /**
      * What stands where a star lands is thrown clear and comes down unhurt: a pig at the middle of a radius-4 fall,
-     * thrown up over the bowl, lands with its health whole and out of the bowl's middle.
+     * thrown up over the bowl, lands with its health whole and out of the bowl's middle. The landing is noted when it
+     * comes, as a pig may be in the middle of a hop of its own at the tick that looks.
      */
     static void thrownUnhurt(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -40,15 +41,19 @@ final class StarfallGameTests {
         var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(6, 5, 6));
         float whole = pig.getHealth();
         double[] top = {pig.getY()};
+        boolean[] landed = {false};
         helper.runAtTickTime(5, () -> Starfall.impact(level, at, 4));
-        helper.onEachTick(() -> top[0] = Math.max(top[0], pig.getY()));
+        helper.onEachTick(() -> {
+            top[0] = Math.max(top[0], pig.getY());
+            if (top[0] >= at.getY() + 3 && pig.onGround()) landed[0] = true;
+        });
         helper.runAtTickTime(120, () -> {
             List<String> bad = new ArrayList<>();
-            PromisedEnd.LOGGER.info("[starfall_thrown_unhurt] rose to {} from {}, health {} of {}, on the ground {} at {}", top[0], at.getY() + 1,
-                    pig.getHealth(), whole, pig.onGround(), pig.position());
+            PromisedEnd.LOGGER.info("[starfall_thrown_unhurt] rose to {} from {}, health {} of {}, landed {} at {}", top[0], at.getY() + 1,
+                    pig.getHealth(), whole, landed[0], pig.position());
             if (top[0] < at.getY() + 3) bad.add("it wasn't thrown up: it rose to " + top[0]);
             if (!pig.isAlive() || pig.getHealth() < whole) bad.add("it came down hurt: " + pig.getHealth() + " of " + whole);
-            if (!pig.onGround()) bad.add("it hasn't landed");
+            if (!landed[0]) bad.add("it hasn't landed");
             pig.discard();
             if (!bad.isEmpty()) helper.fail("thrown by a star: " + bad);
             else helper.succeed();
